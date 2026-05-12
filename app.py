@@ -17,7 +17,7 @@ def index():
 @app.route("/card/<int:card_id>")
 def view_card(card_id):
     card = Card.query.filter_by(id=card_id)
-    render_template(jsonify(card))
+    return jsonify(card)
 
 
 if __name__ == "__main__":
