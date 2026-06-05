@@ -1,23 +1,28 @@
 from flask import Flask, jsonify, render_template, request
+from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
-from models import db, Card
+from models import db, Card, User
 import json, os
+from auth.auth import auth_bp
+from main.main import main_bp
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 
 app = Flask(__name__)
+app.config["SECRET_KEY"] = "INSERTACTUALSECRETKEYHERE"
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(basedir, "tcg.db")
 db.init_app(app)
 
+login_manager = LoginManager()
+login_manager.login_view = 'auth.login'
+login_manager.init_app(app)
 
-@app.route("/")
-def index():
-    return render_template("index.html")
+@login_manager.user_loader
+def load_user(id):
+    return db.session.get(User, int(id))
 
-@app.route("/card/<int:card_id>")
-def view_card(card_id):
-    card = Card.query.filter_by(id=card_id)
-    return jsonify(card)
+app.register_blueprint(auth_bp)
+app.register_blueprint(main_bp)
 
 
 if __name__ == "__main__":
